@@ -103,7 +103,28 @@ async function startServer() {
 
   const app = express();
   app.set('trust proxy', true);
-  app.use(compression());
+  app.use(
+    compression({
+      // Never compress binary file downloads / streams: compression adds CPU overhead
+      // and can stall large transfers, yielding KB/s throughput on PDFs/EPUBs/ZIPs.
+      filter: (req, res) => {
+        const p = req.path || '';
+        if (
+          p.startsWith('/api/file/') ||
+          p.startsWith('/api/download/') ||
+          p.startsWith('/api/cbz/') ||
+          p.startsWith('/api/cover/')
+        ) {
+          return false;
+        }
+        const ct = String(res.getHeader('Content-Type') || '');
+        if (ct.includes('application/pdf') || ct.includes('epub') || ct.includes('zip') || ct.includes('octet-stream')) {
+          return false;
+        }
+        return compression.filter(req, res);
+      },
+    })
+  );
   app.use(express.json({ limit: '1mb' }));
 
   const searchLimiter = createRateLimiter({
@@ -696,6 +717,14 @@ async function startServer() {
   app.get('/api/download/stream/:md5', async (req: Request, res: Response) => {
     const md5 = String(req.params.md5 || '').trim().toLowerCase();
     const ext = String(req.query.ext || 'epub').toLowerCase().replace(/[^a-z0-9]/g, '') || 'epub';
+
+    // Fast path: if already cached on disk, redirect to the local file streamer (no mirror hop).
+    const cachedRow = getStoredBookRow(md5);
+    if (cachedRow?.cached && cachedRow.cached_path && fs.existsSync(cachedRow.cached_path)) {
+      const cachedExt = normalizeFormat(cachedRow.cached_ext || ext);
+      const token = signFileToken(md5, cachedExt);
+      return res.redirect(302, `/api/file/${md5}.${cachedExt}?st=${token}&dl=1`);
+    }
     const browserHeaders = {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
