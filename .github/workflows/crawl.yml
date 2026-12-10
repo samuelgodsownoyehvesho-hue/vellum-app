@@ -1,0 +1,25 @@
+name: SHELF Catalog Crawl & Link Health Check
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Run polite libgen.li catalog crawl and link health check
+        env:
+          SQL_HOST: ${{ secrets.SQL_HOST }}
+          SQL_USER: ${{ secrets.SQL_USER }}
+          SQL_PASSWORD: ${{ secrets.SQL_PASSWORD }}
+          SQL_DB_NAME: ${{ secrets.SQL_DB_NAME }}
+          CRAWL_TARGET_BOOKS: '1000'
+          CRAWL_DELAY_MS: '2000'
+        run: npx tsx scripts/crawl.ts --check-links

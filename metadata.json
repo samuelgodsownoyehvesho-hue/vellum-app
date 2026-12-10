@@ -1,0 +1,6 @@
+{
+  "name": "Vellum",
+  "description": "Netflix-style book discovery and in-browser reading platform with Apple Liquid Glass interface, live mirror proxy, and multi-format reader.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

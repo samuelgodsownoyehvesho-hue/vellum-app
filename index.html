@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vellum — Book Discovery &amp; Liquid Glass Reader</title>
+    <script>
+      (function() {
+        if (typeof Map !== 'undefined') {
+          if (typeof Map.prototype.getOrInsertComputed !== 'function') {
+            Object.defineProperty(Map.prototype, 'getOrInsertComputed', {
+              value: function(key, callbackfn) {
+                if (this.has(key)) return this.get(key);
+                var val = callbackfn(key);
+                this.set(key, val);
+                return val;
+              },
+              writable: true, configurable: true, enumerable: false
+            });
+          }
+          if (typeof Map.prototype.getOrInsert !== 'function') {
+            Object.defineProperty(Map.prototype, 'getOrInsert', {
+              value: function(key, defaultValue) {
+                if (this.has(key)) return this.get(key);
+                this.set(key, defaultValue);
+                return defaultValue;
+              },
+              writable: true, configurable: true, enumerable: false
+            });
+          }
+        }
+        if (typeof WeakMap !== 'undefined') {
+          if (typeof WeakMap.prototype.getOrInsertComputed !== 'function') {
+            Object.defineProperty(WeakMap.prototype, 'getOrInsertComputed', {
+              value: function(key, callbackfn) {
+                if (this.has(key)) return this.get(key);
+                var val = callbackfn(key);
+                this.set(key, val);
+                return val;
+              },
+              writable: true, configurable: true, enumerable: false
+            });
+          }
+          if (typeof WeakMap.prototype.getOrInsert !== 'function') {
+            Object.defineProperty(WeakMap.prototype, 'getOrInsert', {
+              value: function(key, defaultValue) {
+                if (this.has(key)) return this.get(key);
+                this.set(key, defaultValue);
+                return defaultValue;
+              },
+              writable: true, configurable: true, enumerable: false
+            });
+          }
+        }
+      })();
+    </script>
+    <meta name="description" content="Netflix-style book discovery and in-browser reading platform with Apple Liquid Glass interface, live mirror proxy, and multi-format reader." />
+    <meta property="og:title" content="Vellum — Book Discovery &amp; Liquid Glass Reader" />
+    <meta property="og:description" content="Netflix-style book discovery and in-browser reading platform with Apple Liquid Glass interface, live mirror proxy, and multi-format reader." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+  </head>
+  <body class="bg-[#08080c] text-zinc-100 antialiased selection:bg-amber-400/30 selection:text-amber-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
